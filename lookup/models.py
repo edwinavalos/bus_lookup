@@ -2,8 +2,6 @@ from sqlalchemy import create_engine, Column, Integer, DateTime, String
 from sqlalchemy.orm import scoped_session, sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 from .extensions import db
-from whoosh.analysis import SimpleAnalyzer
-import flask_whooshalchemy
 import datetime
 
 class Event(db.Model):
@@ -18,8 +16,6 @@ class Event(db.Model):
 
 class BusStop(db.Model):
     __tablename__ = "bus_stop"
-    __searchable__ = ["stop_name"]
-    __analyzer__ = SimpleAnalyzer()
 
     id = Column(Integer, primary_key=True)
     stop_id = Column(Integer)
@@ -34,4 +30,5 @@ class BusStop(db.Model):
         self.stop_url = stop_url
 
 def create_all(app=None):
-    db.create_all(app=app)
+    with app.app_context():
+        db.create_all()
